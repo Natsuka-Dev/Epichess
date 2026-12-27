@@ -1,4 +1,4 @@
-# ♟️ Chess
+# ♟️ Epichess
 
 My own **chess** game, played in the terminal. It is written in **C** with **ncursesw** for display and keyboard input.
 
@@ -28,7 +28,7 @@ Every piece is a hand-drawn piece of Unicode art, 13 characters wide and 5 lines
 
 <sub>Black pieces are filled with `$` and `#`, white pieces are hollow. The `┏ ┓ ┗ ┛` corners are the cursor (here on b7). In the terminal, the squares and the cursor are in color.</sub>
 
-> 🚧 **Work in progress.** Every piece can move and capture: pawns (with the two-step move, en passant and promotion), knights, bishops, rooks, queens and kings, and castling works on both sides. White and black take turns. The game detects check, and every piece except the pawn only plays legal moves: no move that leaves its own king attacked, and a pinned piece stays on its line. Two steps are left before the game is fully playable: the same rules for the pawn, then checkmate. For now, the game goes on until you quit. See the [roadmap](#roadmap) and the [known issues](#known-issues).
+> ✅ **Fully playable by two players on the same keyboard.** Every piece moves and captures, with castling, en passant and promotion. Only legal moves are allowed: no move can leave its own king attacked. The game detects check, checkmate and stalemate. Still to come: timers, a move list and the other draw rules. See the [roadmap](#roadmap) and the [known issues](#known-issues).
 
 ---
 
@@ -66,12 +66,13 @@ Every piece is a hand-drawn piece of Unicode art, 13 characters wide and 5 lines
 - ♛ **Queens**: move like a rook or a bishop.
 - ♚ **Kings**: move one square in any of the 8 directions, but never onto a square attacked by an enemy piece, next to the enemy king, or onto a protected enemy piece.
 - ⚠️ **Check**: after every move, the game looks at the king of the side to move. If any enemy piece attacks it (pawn, knight, bishop, rook, queen), the info panel shows `CHECK` instead of `ONGOING`.
-- 🛡️ **Legal moves only**: knights, bishops, rooks, queens and kings can never play a move that leaves their own king attacked. While in check, they can only block the attack, take the attacking piece or move the king to safety, and a pinned piece can only move along the line of the attack. Their `●` markers and capture tint only show these moves. Pawns do not follow this rule yet.
+- 🛡️ **Legal moves only**: no piece can play a move that leaves its own king attacked. While in check, you can only block the attack, take the attacking piece or move the king to safety, and a pinned piece can only move along the line of the attack. The `●` markers and the capture tint only show these moves.
+- 🏁 **Checkmate and stalemate**: when the side to move has no legal move left, the game is over. The info panel announces `CHECKMATE` with the winner, or `STALEMATE` for a draw. Press `Q` to quit.
 - 🏰 **Castling**: select the king and play it two squares toward a rook (`c` or `g` file); the rook jumps to the other side of the king. Castling is refused while the king is in check, or if a square it crosses or lands on is attacked. When castling is allowed, the two squares are marked with `●`. The right to castle is lost on one side when that rook moves or is taken, and on both sides when the king moves or castles.
 
   Bishops, rooks and queens stop at the first piece on their way and can take it if it is an enemy.
 - 🔁 **Turns**: white moves first, then each side plays in turn.
-- 📋 **Info panel**: on the right of the board: the cursor and selection coordinates, the type and color of the piece under the cursor, the move counter, whose turn it is, the game status (`ONGOING` or `CHECK`), and the four castling rights (`1` = still allowed, `0` = lost). Two bands above and below are kept for the future timers. The `EPICHESS` title sits above the board.
+- 📋 **Info panel**: on the right of the board: the cursor and selection coordinates, the type and color of the piece under the cursor, the move counter, whose turn it is, the game status (`ONGOING`, `CHECK` or `CHECKMATE`), and the four castling rights (`1` = still allowed, `0` = lost). Two bands above and below are kept for the future timers. The `EPICHESS` title sits above the board.
 - 📐 **Terminal size check**: if the terminal is smaller than 181 columns × 46 lines at launch, the game shows the current and the needed size and waits. Enlarge the window (or zoom out) and the board appears; `Q` quits.
 - 🅱️ **Bold pieces**: every piece is drawn in bold so it stands out from the squares.
 
@@ -104,9 +105,9 @@ Every piece is a hand-drawn piece of Unicode art, 13 characters wide and 5 lines
 - [x] Check detection (`CHECK` in the info panel)
 - [x] King: no move onto an attacked square or next to the enemy king
 - [x] Castling: not out of, through or into check
-- [x] Only legal moves (out of check, pinned pieces) for the knight, bishop, rook, queen and king
-- [ ] Only legal moves for the pawn
-- [ ] Checkmate and stalemate
+- [x] Only legal moves (out of check, pinned pieces) for every piece
+- [x] Checkmate and stalemate
+- [ ] Other draws (threefold repetition, fifty-move rule, insufficient material)
 - [ ] Timers (place kept in the info panel)
 - [ ] Move list in the info panel
 
@@ -114,8 +115,8 @@ Every piece is a hand-drawn piece of Unicode art, 13 characters wide and 5 lines
 
 ## Known issues
 
-- ♟️ **Pawns still ignore check**: while in check, a pawn can play a move that does not stop it, and a pinned pawn can leave its line and expose its king. The king can then be taken, and the game goes on without it.
-- 🏁 **No end of game yet**: `CHECKMATE` is shown in the info panel, but no move sets it yet.
+- 🏁 **Wrong status on a stalemate**: the end message correctly says `STALEMATE: draw`, but the `STATUS` field of the info panel shows `CHECKMATE`.
+- 🤝 **Some draws are not detected**: threefold repetition, the fifty-move rule and insufficient material do not end the game.
 
 A test campaign of 100 automated games (about 10,000 moves) on the real game code found two bugs that are now fixed: a king moving to a8 could have its move applied twice, and rook and queen moves read outside the board right after a move. Everything else worked in those games: every capture, the two-step move, en passant, promotion to all four pieces, turns and move counter, and all 1,097 illegal moves tried were refused. Castling was added after that campaign, so it was not part of it.
 
@@ -160,9 +161,9 @@ sudo apt install libncurses-dev
 
 ## Build
 
-From the `chess/` folder:
-
 ```bash
+git clone https://github.com/Natsuka-Dev/Epichess.git
+cd Epichess
 make
 ```
 
@@ -251,7 +252,7 @@ You can also restyle the rest of the board in the same file: the move marker (`C
 ## Project structure
 
 ```
-chess/
+Epichess/
 ├── Makefile          # build rules (all, clean, fclean, re)
 ├── all.h             # enums, t_game and t_cell structures, prototypes, extern drawings
 ├── chess.c           # ncurses setup, terminal size check and game loop
@@ -280,6 +281,7 @@ chess/
 └── tools/
     ├── colors.c           # custom RGB colors and color pairs
     ├── is_check.c         # king_pos and is_check: is a square attacked?
+    ├── no_legal_move.c    # checkmate and stalemate detection
     └── select.c           # piece selection with the space bar
 ```
 
@@ -290,25 +292,26 @@ chess/
 1. **The game state** (`t_game`, set up by `game_init`): one structure holds the whole game:
    - `board`: an 8 × 8 array of `t_cell`, each with a `type` (`NONE`, `PAWN`, `KNIGHT`… `KING`) and a `color` (`C_WHITE` or `C_BLACK`);
    - `cursor` and `selected`: square positions (row and column from 0 to 7). `selected` is `(-1, -1)` when nothing is selected;
-   - `turn` (whose turn it is), `moves` (move counter), `en_passant` (the pawn that just made a two-step move, or `(-1, -1)`), `status` (`QUIT` ends the game) and `castling`, the four castling rights (white/black, short/long), all `true` at the start.
+   - `turn` (whose turn it is), `moves` (move counter), `en_passant` (the pawn that just made a two-step move, or `(-1, -1)`), `status` (`ONGOING`, `CHECK`, `CHECKMATE`, `STALEMATE`, or `QUIT` to leave the game) and `castling`, the four castling rights (white/black, short/long), all `true` at the start.
 
    `init_pieces` fills the board with the starting position. Row 0 is black's back rank, at the top of the screen.
 2. **The drawings** (`design/pieces.c`): each piece is a `const wchar_t *[5]`, i.e. 5 lines of 13 wide characters. The `drawings[color][type]` table gives the right drawing for any square, so the board itself only stores types and colors.
 3. **One frame** (`board_display`), called after every key press, in this order:
    1. `selected`: on `Space`, selects the piece under the cursor if it belongs to the side to move, or unselects the square if it was already selected;
    2. `move_all_pieces`: on `Space`, tries `move_pawn`, `move_rook`, `move_bishop`, `move_queen`, `move_knight` and `move_king`. Each one returns at once if the selected piece is not its type. If the cursor is on a square the piece can reach, the move is played: the piece is moved, the selection is cleared, `en_passant` is updated, the turn changes and `moves` goes up. If no move was played and the cursor is not on the selected piece, the selection is cleared;
-   3. every square (`display_pieces`): the 5 lines of its drawing in bold at `(3 + row × 5 + line, 7 + column × 13)` (the board starts 3 lines down, under the title), with color pair `1`/`2` (green/beige) or `10`/`11` for the selected square;
-   4. the move markers of the selected piece (`display_pawn_info`, `display_rook_info`, `display_bishop_info`, `display_queen_info`, `display_knight_info`, `display_king_info`): `●` in the middle of each reachable empty square, in pair `12`/`13` so the marker matches the square's color. Each enemy piece it can take gets its whole square re-colored with `mvchgat`, in pair `16` (olive, green squares) or `17` (tan, beige squares): only the background changes, the drawing stays. For a king that can still castle, the squares on its way are marked too;
-   5. the cursor (`move_cursor`): the arrow keys move it without leaving the board, and only its four red corners are drawn so the piece underneath stays visible;
-   6. `is_check` for the side to move, which sets `status`;
-   7. `display_menu`: the rank and file labels, the `EPICHESS` title, the timer bands and the info panel. It comes after `move_cursor`, so the panel shows the cursor's new square, then `refresh`.
+   3. `is_check` for the side to move, which sets `status` to `CHECK` or `ONGOING`, then `no_legal_move`, which turns it into `CHECKMATE` or `STALEMATE` if that side cannot move;
+   4. every square (`display_pieces`): the 5 lines of its drawing in bold at `(3 + row × 5 + line, 7 + column × 13)` (the board starts 3 lines down, under the title), with color pair `1`/`2` (green/beige) or `10`/`11` for the selected square;
+   5. the move markers of the selected piece (`display_pawn_info`, `display_rook_info`, `display_bishop_info`, `display_queen_info`, `display_knight_info`, `display_king_info`): `●` in the middle of each reachable empty square, in pair `12`/`13` so the marker matches the square's color. Each enemy piece it can take gets its whole square re-colored with `mvchgat`, in pair `16` (olive, green squares) or `17` (tan, beige squares): only the background changes, the drawing stays. For a king that can still castle, the squares on its way are marked too;
+   6. the cursor (`move_cursor`): the arrow keys move it without leaving the board, and only its four red corners are drawn so the piece underneath stays visible;
+   7. `display_menu`: the rank and file labels, the `EPICHESS` title, the timer bands and the info panel. It comes after `move_cursor`, so the panel shows the cursor's new square. If the game is over, the end message is printed on the panel, then `refresh`.
 4. **Sliding pieces** (bishop, rook, queen) look along their directions one square at a time and stop at the first piece. **Knights and kings** check a fixed list of 8 squares. The same idea is used to draw the markers and to check the move.
 5. **Castling** (`castling` in `move_king.c`): when the selected king is played two squares to the side and the matching right is still `true`, the king and the rook are moved together and both rights of that side are cleared. `cancel_castling`, called after every move, clears a right as soon as its rook is no longer in its corner. Castling is only allowed if `is_check` says that none of the king's three squares is attacked.
 6. **Check** (`is_check` in `tools/is_check.c`): `is_check(game, color, square)` answers "would a king of `color` be attacked on this square?". From the square, it looks along the 4 diagonals (bishop, queen) and the 4 straight lines (rook, queen) up to the first piece, at the 8 knight jumps, at the 2 squares an enemy pawn would attack from, and at the enemy king next to it. The pieces of `color` block the lines. With the square `(-1, -1)`, it tests the real square of the king (found by `king_pos`) and sets `status` to `CHECK` or `ONGOING`: `board_display` does this once per frame for the side to move. The king's moves and castling call it on their target squares.
 
    To know if a move is legal, a piece first plays it on a **copy** of the game (`t_game copy = *game;`, the whole board is copied): the piece is put on the target square with its color and removed from its start square. Then `is_check(&copy, color, (t_pos){-1, -1})` tells whether its king would be attacked. The king passes its target square instead, with its start square emptied in the copy, so it does not hide the attack with its own body. The squares are always checked against the board edges before the copy is written.
-7. **Promotion** (`promotion`): when a pawn reaches the last row, a small loop of its own shows the four pieces and a cursor. `←` `→` choose, `Space` confirms and replaces the pawn. `Q` sets `status` to `QUIT`.
-8. **Game loop** (`main`): first measure the terminal with `getmaxyx`; while it is too small, show a message and wait (resizing the window wakes `getch` up with `KEY_RESIZE`, and the size is measured again). Then draw once, then read a key, clear the screen, draw a frame, and repeat until `Q` is pressed or `status` is `QUIT`. `endwin` then restores the terminal.
+7. **Checkmate and stalemate** (`no_legal_move` in `tools/no_legal_move.c`): the `display_*_info` functions return how many moves they marked for a piece, so the game calls them on every piece of the side to move and stops at the first one that can move. If none can, it is `CHECKMATE` when the king is in check and `STALEMATE` otherwise. The markers drawn during this search are covered right after by `display_pieces`.
+8. **Promotion** (`promotion`): when a pawn reaches the last row, a small loop of its own shows the four pieces and a cursor. `←` `→` choose, `Space` confirms and replaces the pawn. `Q` sets `status` to `QUIT`.
+9. **Game loop** (`main`): first measure the terminal with `getmaxyx`; while it is too small, show a message and wait (resizing the window wakes `getch` up with `KEY_RESIZE`, and the size is measured again). Then draw once, then read a key, clear the screen, draw a frame, and repeat until `Q` is pressed or `status` is `QUIT`. `endwin` then restores the terminal.
 
 ---
 
